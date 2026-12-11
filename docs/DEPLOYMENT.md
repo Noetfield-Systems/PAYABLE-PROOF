@@ -14,7 +14,7 @@ Install Foundry, OpenZeppelin and forge-std, run forge test, then deploy script 
 Neon project: payable-proof. Database: payable_proof. Schema: apps/web/schema.sql. Set DATABASE_URL as a sensitive Vercel project environment variable.
 
 ## Vercel
-Project root: apps/web. Configure BASE_RPC_URL, PAYABLE_CONTRACT_ADDRESS, NEXT_PUBLIC_PAYABLE_CONTRACT, NEXT_PUBLIC_SITE_URL and DATABASE_URL. Deploy the connected Git branch. Assign payable.win only after the production build is verified.
+Project root: apps/web. Configure BASE_RPC_URL, PAYABLE_CONTRACT_ADDRESS, NEXT_PUBLIC_PAYABLE_CONTRACT, NEXT_PUBLIC_SITE_URL and DATABASE_URL. Deploy the connected Git branch. Canonical app and receipt domain: proof.payable.win. Keep the existing payable.win website on its current host.
 
 ## Event indexing
 Create an Alchemy Base activity webhook to POST confirmed transaction hashes to /api/webhooks/alchemy. Set ALCHEMY_AUTH_TOKEN to the webhook signing key. The handler verifies HMAC, fetches the transaction receipt from Base RPC, checks the configured contract address, decodes PaymentRecorded and stores the receipt idempotently.
