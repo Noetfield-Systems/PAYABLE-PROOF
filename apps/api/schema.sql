@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS receipts(receipt_id TEXT PRIMARY KEY,chain_id INTEGER NOT NULL,tx_hash TEXT NOT NULL UNIQUE,block_number INTEGER NOT NULL,payer TEXT NOT NULL,recipient TEXT NOT NULL,token TEXT NOT NULL,amount TEXT NOT NULL,reference TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_receipts_payer ON receipts(payer);
+CREATE INDEX IF NOT EXISTS idx_receipts_recipient ON receipts(recipient);
+CREATE TABLE IF NOT EXISTS distribution_events(id INTEGER PRIMARY KEY AUTOINCREMENT,receipt_id TEXT NOT NULL,platform TEXT NOT NULL,status TEXT NOT NULL,external_id TEXT,created_at TEXT NOT NULL,UNIQUE(receipt_id,platform));
