@@ -1,18 +1,31 @@
 # PAYABLE PROOF deployment
 
-Contract uses native USDC on Base and transfers directly from payer to recipient. It does not custody funds.
+## Architecture
+- Base Mainnet native USDC contract: direct payer-to-recipient ERC-20 transfer; PAYABLE never custodies funds.
+- Next.js application and webhook API on Vercel.
+- Neon Postgres stores independently verified receipts and distribution results.
+- Alchemy Notify posts transaction activity to /api/webhooks/alchemy.
+- Discord and X publish verified receipt URLs.
 
 ## Contract
-Install Foundry, OpenZeppelin and forge-std, run forge test, then deploy script with USDC_ADDRESS and DEPLOYER_PRIVATE_KEY. Verify deployed source on BaseScan. Use Base USDC: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913.
+Install Foundry, OpenZeppelin and forge-std, run forge test, then deploy script with USDC_ADDRESS and DEPLOYER_PRIVATE_KEY. Verify deployed source on BaseScan. Native Base USDC: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913.
 
-## API
-Create Cloudflare D1 database named payable-proof and apply apps/api/schema.sql. Set database_id in wrangler.toml. Configure BASE_RPC_URL, ALCHEMY_AUTH_TOKEN and DISCORD_WEBHOOK_URL as Worker secrets. Deploy with wrangler deploy. Set CONTRACT_ADDRESS and PUBLIC_BASE_URL in Worker variables.
+## Database
+Neon project: payable-proof. Database: payable_proof. Schema: apps/web/schema.sql. Set DATABASE_URL as a sensitive Vercel project environment variable.
 
-## Indexing
-Configure Alchemy Base activity webhook to POST transaction hashes to /v1/webhooks/alchemy. Worker independently fetches each successful transaction receipt and decodes logs only from configured contract address. The HMAC key must match the Alchemy signing configuration.
+## Vercel
+Project root: apps/web. Configure BASE_RPC_URL, PAYABLE_CONTRACT_ADDRESS, NEXT_PUBLIC_PAYABLE_CONTRACT, NEXT_PUBLIC_SITE_URL and DATABASE_URL. Deploy the connected Git branch. Assign payable.win only after the production build is verified.
 
-## Frontend
-Configure NEXT_PUBLIC_PAYABLE_CONTRACT and NEXT_PUBLIC_API_URL. Build apps/web with npm run build and deploy to the existing payable.win frontend host.
+## Event indexing
+Create an Alchemy Base activity webhook to POST confirmed transaction hashes to /api/webhooks/alchemy. Set ALCHEMY_AUTH_TOKEN to the webhook signing key. The handler verifies HMAC, fetches the transaction receipt from Base RPC, checks the configured contract address, decodes PaymentRecorded and stores the receipt idempotently.
+
+## Distribution
+Set DISCORD_WEBHOOK_URL for automatic Discord publication. Set X_ACCESS_TOKEN to an OAuth 2.0 user-context access token with tweet.write for X publication. Delivery results are recorded per receipt and platform.
 
 ## Acceptance
-Verified BaseScan contract; successful USDC transfer between independent wallets; PaymentRecorded event; indexed D1 receipt; public receipt page; Discord distribution record.
+- Contract source verified on BaseScan.
+- Real USDC payment succeeds between independent wallets.
+- PaymentRecorded event exists in the transaction receipt.
+- Webhook verifies and writes one receipt to Neon.
+- Public /r/{receiptId} page resolves and links to BaseScan.
+- Discord/X delivery is recorded when configured.
