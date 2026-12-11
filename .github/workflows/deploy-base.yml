@@ -22,11 +22,10 @@ jobs:
         working-directory: contracts
         env:
           DEPLOYER_PRIVATE_KEY: ${{ secrets.PAYABLE_DEPLOYER_PRIVATE_KEY }}
-          BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}
+          BASE_RPC_URL: "https://mainnet.base.org"
           BASESCAN_API_KEY: ${{ secrets.BASESCAN_API_KEY }}
           USDC_ADDRESS: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
         run: |
           test -n "$DEPLOYER_PRIVATE_KEY"
-          test -n "$BASE_RPC_URL"
           test -n "$BASESCAN_API_KEY"
           forge script script/Deploy.s.sol:Deploy --rpc-url "$BASE_RPC_URL" --broadcast --verify --etherscan-api-key "$BASESCAN_API_KEY"
