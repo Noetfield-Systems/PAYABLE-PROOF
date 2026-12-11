@@ -1,0 +1,32 @@
+name: Deploy PAYABLE PROOF to Base
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Install contract dependencies
+        working-directory: contracts
+        run: |
+          forge install OpenZeppelin/openzeppelin-contracts --no-commit
+          forge install foundry-rs/forge-std --no-commit
+      - name: Test contracts
+        working-directory: contracts
+        run: forge test -vvv
+      - name: Deploy and verify on Base
+        working-directory: contracts
+        env:
+          DEPLOYER_PRIVATE_KEY: ${{ secrets.PAYABLE_DEPLOYER_PRIVATE_KEY }}
+          BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}
+          BASESCAN_API_KEY: ${{ secrets.BASESCAN_API_KEY }}
+          USDC_ADDRESS: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        run: |
+          test -n "$DEPLOYER_PRIVATE_KEY"
+          test -n "$BASE_RPC_URL"
+          test -n "$BASESCAN_API_KEY"
+          forge script script/Deploy.s.sol:Deploy --rpc-url "$BASE_RPC_URL" --broadcast --verify --etherscan-api-key "$BASESCAN_API_KEY"
