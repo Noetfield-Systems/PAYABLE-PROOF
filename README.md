@@ -20,3 +20,7 @@ cd contracts && forge test
 ```
 
 See `docs/DEPLOYMENT.md` for deployment and environment configuration.
+
+
+## Implementation status
+The first implementation is in `feat/payable-proof-e2e`. See the pull request for the complete change set and CI results. Production contract and webhook configuration are recorded only after their deployments are confirmed.

@@ -1,0 +1,38 @@
+name: PAYABLE PROOF CI
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge install OpenZeppelin/openzeppelin-contracts --no-commit
+        working-directory: contracts
+      - run: forge install foundry-rs/forge-std --no-commit
+        working-directory: contracts
+      - run: forge test -vvv
+        working-directory: contracts
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package.json
+      - run: npm install
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_PAYABLE_CONTRACT: "0x0000000000000000000000000000000000000001"
+          NEXT_PUBLIC_API_URL: "https://example.workers.dev"
