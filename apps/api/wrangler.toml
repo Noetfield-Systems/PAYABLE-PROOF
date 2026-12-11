@@ -1,0 +1,11 @@
+name="payable-proof-api"
+main="src/index.ts"
+compatibility_date="2025-02-14"
+[[d1_databases]]
+binding="DB"
+database_name="payable-proof"
+database_id="REPLACE_WITH_D1_DATABASE_ID"
+[vars]
+CHAIN_ID="8453"
+CONTRACT_ADDRESS="REPLACE_WITH_DEPLOYED_CONTRACT"
+PUBLIC_BASE_URL="https://payable.win"
